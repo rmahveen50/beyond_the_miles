@@ -12,7 +12,7 @@ export default function Home() {
       </aside>
       <section className="lg:col-span-2">
         <div className="bg-white rounded-3xl border border-neutral-200 p-6">
-          <h1 className="text-2xl font-bold mb-2">Welcome to TravelBlog</h1>
+          <h1 className="text-2xl font-bold mb-2">Welcome to Beyond the Miles</h1>
           <p className="text-neutral-700">Create a new trip, write in Markdown, trace your route on the map, and export/share your journey. Data is saved locally (you can swap to a database later).</p>
           <div className="mt-4">
             <button onClick={() => nav("/trip/new")} className="px-4 py-2 rounded-2xl bg-neutral-900 text-white">Create a Trip</button>

@@ -3,6 +3,11 @@ import ReactMarkdown from "react-markdown";
 import MapEditor from "@/components/MapEditor";
 import type { Post, LatLng } from "@/lib/types";
 import { upsertPost } from "@/lib/storage";
+import DirectionsTool from "@/components/DirectionsTool";
+import PointsTool from "@/components/PointsTool";
+import type { POI } from "@/lib/types";
+
+type Mode = "none" | "directions" | "points";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const nowISO = () => new Date().toISOString();
@@ -14,15 +19,36 @@ export default function PostEditor({ initialPost, onSave }: { initialPost?: Post
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const [aiSummary, setAiSummary] = useState<string>("");
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<Mode>("none");
+  const [waypoints, setWaypoints] = useState<LatLng[]>(initialPost?.waypoints || []);
+  const [pois, setPois] = useState<POI[]>(initialPost?.pois || []);
 
+  
   const draft: Post = useMemo(() => ({
     id: initialPost?.id || uid(),
     title: title.trim() || "Untitled Trip",
     content,
     route,
+    waypoints,            // save waypoints too
+    pois,                 // save points of interest
     createdAt: initialPost?.createdAt || nowISO(),
     updatedAt: nowISO(),
-  }), [title, content, route, initialPost]);
+  }), [title, content, route, waypoints, pois, initialPost]);
+
+  function setRouteFromDirections(poly: LatLng[]) {
+    setRoute(poly);
+  }
+
+  const overlay =
+    mode === "directions" ? (
+      <DirectionsTool
+        waypoints={waypoints}
+        setWaypoints={setWaypoints}
+        setRouteFromDirections={setRouteFromDirections}
+      />
+    ) : mode === "points" ? (
+      <PointsTool pois={pois} setPois={setPois} />
+    ) : null;
 
   function importRouteFromText(text: string) {
     try {

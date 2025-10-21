@@ -1,6 +1,6 @@
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMapEvents } from "react-leaflet";
-import type { LatLng } from "@/lib/types";
 import L from "leaflet";
+import type { LatLng, POI } from "@/lib/types";
 
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: "/leaflet/marker-icon-2x.png",
@@ -18,12 +18,25 @@ function ClickToAddPoints({ onAdd }: { onAdd: (latlng: LatLng) => void }) {
   return null;
 }
 
-export default function MapEditor({ route, onAdd }: { route: LatLng[]; onAdd: (latlng: LatLng) => void; }) {
+export default function MapEditor({
+  route,
+  onAdd,            // keep your old add-to-route if you still want freehand clicking
+  overlay,
+}: {
+  route: LatLng[];
+  onAdd?: (latlng: LatLng) => void;
+  overlay?: React.ReactNode;     // NEW: overlay tools (directions/points)
+  pois?: POI[];                  // (optional if you want to render POIs here directly)
+}) {
   return (
-    <div className="h-[380px]">
+    <div className="relative h-[380px]">
       <MapContainer center={[37.773972, -122.431297]} zoom={4} style={{ height: "100%", width: "100%" }}>
-        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        <ClickToAddPoints onAdd={onAdd} />
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        {overlay /* renders markers/controls from tools */}
+
         {route.length > 0 && (
           <>
             <Polyline positions={route as any} />
